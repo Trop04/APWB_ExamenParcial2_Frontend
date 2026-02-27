@@ -1,0 +1,140 @@
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="h2 fw-bold text-primary"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+    <p class="text-muted">Resumen del sistema de gestión de recetas</p>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="!loading">
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 bg-primary bg-opacity-10">
+              <i class="bi bi-book fs-3 text-primary"></i>
+            </div>
+            <div>
+              <div class="fs-2 fw-bold text-primary">{{ totalRecetas }}</div>
+              <div class="text-muted small">Total Recetas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 bg-success bg-opacity-10">
+              <i class="bi bi-basket fs-3 text-success"></i>
+            </div>
+            <div>
+              <div class="fs-2 fw-bold text-success">{{ totalIngredientes }}</div>
+              <div class="text-muted small">Ingredientes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 bg-info bg-opacity-10">
+              <i class="bi bi-clock fs-3 text-info"></i>
+            </div>
+            <div>
+              <div class="fs-2 fw-bold text-info">{{ tiempoPromedio }}<small class="fs-6"> min</small></div>
+              <div class="text-muted small">Tiempo Promedio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 bg-warning bg-opacity-10">
+              <i class="bi bi-star fs-3 text-warning"></i>
+            </div>
+            <div>
+              <div class="fs-2 fw-bold text-warning">{{ recetasFaciles }}</div>
+              <div class="text-muted small">Recetas Fáciles</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions & Recent -->
+    <div class="row g-4">
+      <!-- Quick Actions -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-transparent fw-bold">
+            <i class="bi bi-lightning me-2 text-warning"></i>Acciones Rápidas
+          </div>
+          <div class="card-body d-flex flex-column gap-3">
+            <a routerLink="/recetas/nueva" class="btn btn-primary d-flex align-items-center gap-2">
+              <i class="bi bi-plus-circle fs-5"></i>
+              <div class="text-start">
+                <div class="fw-semibold">Nueva Receta</div>
+                <small class="opacity-75">Crear una nueva receta</small>
+              </div>
+            </a>
+            <a routerLink="/ingredientes" class="btn btn-success d-flex align-items-center gap-2">
+              <i class="bi bi-basket fs-5"></i>
+              <div class="text-start">
+                <div class="fw-semibold">Gestionar Ingredientes</div>
+                <small class="opacity-75">Ver y editar ingredientes</small>
+              </div>
+            </a>
+            <a routerLink="/recetas" class="btn btn-outline-primary d-flex align-items-center gap-2">
+              <i class="bi bi-list-ul fs-5"></i>
+              <div class="text-start">
+                <div class="fw-semibold">Ver Todas las Recetas</div>
+                <small>Explorar el catálogo</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Recetas -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+            <span class="fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Recetas Recientes</span>
+            <a routerLink="/recetas" class="btn btn-sm btn-outline-primary">Ver todas</a>
+          </div>
+          <div class="card-body p-0">
+            <div *ngIf="recientesRecetas.length === 0" class="text-center py-4 text-muted">
+              No hay recetas aún.
+            </div>
+            <table *ngIf="recientesRecetas.length > 0" class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-4">Receta</th>
+                  <th>Dificultad</th>
+                  <th>Tiempo</th>
+                  <th>Ingredientes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of recientesRecetas" class="align-middle">
+                  <td class="ps-4 fw-semibold">{{ r.nombre }}</td>
+                  <td>
+                    <span class="badge bg-{{ getDificultadClass(r.dificultad) }}">{{ r.dificultad }}</span>
+                  </td>
+                  <td class="text-muted small"><i class="bi bi-clock me-1"></i>{{ r.tiempoPreparacion }} min</td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ r.ingredientes.length }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

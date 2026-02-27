@@ -1,0 +1,155 @@
+<div class="container py-4" style="max-width: 860px;">
+  <!-- Header -->
+  <div class="d-flex align-items-center mb-4">
+    <button class="btn btn-outline-secondary me-3" (click)="cancel()">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <div>
+      <h2 class="h3 mb-0 fw-bold text-primary">
+        <i class="bi bi-{{ isEdit ? 'pencil-square' : 'plus-circle' }} me-2"></i>
+        {{ isEdit ? 'Editar Receta' : 'Nueva Receta' }}
+      </h2>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2 text-muted">Cargando...</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMsg" class="alert alert-danger alert-dismissible fade show">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMsg }}
+    <button type="button" class="btn-close" (click)="errorMsg=''"></button>
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <!-- Información General -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información General</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Nombre -->
+          <div class="col-12">
+            <label class="form-label fw-semibold">Nombre de la Receta *</label>
+            <input type="text" class="form-control" formControlName="nombre"
+              placeholder="Ej: Pasta Carbonara"
+              [class.is-invalid]="isFieldInvalid('nombre')">
+            <div class="invalid-feedback">El nombre es requerido (máx. 200 caracteres).</div>
+          </div>
+
+          <!-- Descripcion -->
+          <div class="col-12">
+            <label class="form-label fw-semibold">Descripción</label>
+            <textarea class="form-control" formControlName="descripcion" rows="3"
+              placeholder="Describe brevemente la receta..."
+              [class.is-invalid]="isFieldInvalid('descripcion')"></textarea>
+            <div class="invalid-feedback">Descripción demasiado larga (máx. 1000 caracteres).</div>
+          </div>
+
+          <!-- Tiempo y Dificultad -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Tiempo de Preparación (minutos) *</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-clock"></i></span>
+              <input type="number" class="form-control" formControlName="tiempoPreparacion"
+                min="1" placeholder="30"
+                [class.is-invalid]="isFieldInvalid('tiempoPreparacion')">
+              <span class="input-group-text">min</span>
+              <div class="invalid-feedback">El tiempo debe ser mayor a 0.</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Dificultad *</label>
+            <select class="form-select" formControlName="dificultad"
+              [class.is-invalid]="isFieldInvalid('dificultad')">
+              <option value="">Seleccionar...</option>
+              <option *ngFor="let d of dificultades" [value]="d">{{ d }}</option>
+            </select>
+            <div class="invalid-feedback">Selecciona una dificultad.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ingredientes -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-basket me-2"></i>Ingredientes</h5>
+        <button type="button" class="btn btn-sm btn-light" (click)="addIngrediente()">
+          <i class="bi bi-plus-circle me-1"></i>Añadir
+        </button>
+      </div>
+      <div class="card-body">
+        <!-- Empty state -->
+        <div *ngIf="ingredientesArray.length === 0" class="text-center py-4 text-muted">
+          <i class="bi bi-basket display-4 d-block mb-2"></i>
+          <p>No hay ingredientes. Haz clic en "Añadir" para agregar.</p>
+        </div>
+
+        <!-- Ingrediente rows -->
+        <div formArrayName="ingredientes">
+          <div *ngFor="let item of ingredientesArray.controls; let i = index"
+            [formGroupName]="i"
+            class="row g-2 align-items-end mb-3 p-3 border rounded bg-light">
+
+            <!-- Selector de ingrediente -->
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Ingrediente *</label>
+              <select class="form-select form-select-sm" formControlName="ingredienteId">
+                <option value="">Seleccionar...</option>
+                <option *ngFor="let ing of ingredientesDisponibles"
+                  [value]="ing.ingredienteId">
+                  {{ ing.nombre }} ({{ ing.unidad }})
+                </option>
+              </select>
+            </div>
+
+            <!-- Cantidad -->
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">
+                Cantidad
+                <span *ngIf="item.get('ingredienteId')?.value" class="text-muted">
+                  ({{ getIngredienteUnidad(item.get('ingredienteId')?.value) }})
+                </span>
+              </label>
+              <input type="number" class="form-control form-control-sm" formControlName="cantidadEnReceta"
+                min="0.01" step="0.01" placeholder="0">
+            </div>
+
+            <!-- Notas -->
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Notas (opcional)</label>
+              <input type="text" class="form-control form-control-sm" formControlName="notasAdicionales"
+                placeholder="Ej: finamente picado">
+            </div>
+
+            <!-- Eliminar -->
+            <div class="col-md-1 text-end">
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeIngrediente(i)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Buttons -->
+    <div class="d-flex gap-3 justify-content-end">
+      <button type="button" class="btn btn-outline-secondary px-4" (click)="cancel()" [disabled]="saving">
+        <i class="bi bi-x-circle me-2"></i>Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary px-4" [disabled]="saving">
+        <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!saving" class="bi bi-check-circle me-2"></i>
+        {{ saving ? 'Guardando...' : (isEdit ? 'Actualizar Receta' : 'Crear Receta') }}
+      </button>
+    </div>
+  </form>
+</div>

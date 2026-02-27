@@ -1,0 +1,122 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2 mb-0 fw-bold text-primary">
+        <i class="bi bi-book me-2"></i>Recetas
+      </h1>
+      <p class="text-muted mb-0">{{ filteredRecetas.length }} receta(s) encontrada(s)</p>
+    </div>
+    <a routerLink="/recetas/nueva" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Nueva Receta
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMsg" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>{{ successMsg }}
+    <button type="button" class="btn-close" (click)="successMsg=''"></button>
+  </div>
+  <div *ngIf="errorMsg" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMsg }}
+    <button type="button" class="btn-close" (click)="errorMsg=''"></button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" placeholder="Buscar recetas..."
+              [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()">
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="filterDificultad" (ngModelChange)="applyFilters()">
+            <option value="">Todas las dificultades</option>
+            <option *ngFor="let d of dificultades" [value]="d">{{ d }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2 text-muted">Cargando recetas...</p>
+  </div>
+
+  <div *ngIf="!loading && filteredRecetas.length === 0" class="text-center py-5">
+    <i class="bi bi-journal-x display-1 text-muted"></i>
+    <h4 class="mt-3 text-muted">No se encontraron recetas</h4>
+    <p class="text-muted">Intenta cambiar los filtros o crea una nueva receta.</p>
+    <a routerLink="/recetas/nueva" class="btn btn-primary mt-2">
+      <i class="bi bi-plus-circle me-2"></i>Crear Primera Receta
+    </a>
+  </div>
+
+  <!-- Recetas Grid -->
+  <div *ngIf="!loading && filteredRecetas.length > 0" class="row g-4">
+    <div class="col-md-6 col-xl-4" *ngFor="let receta of filteredRecetas">
+      <div class="card h-100 shadow-sm receta-card">
+        <!-- Card Header -->
+        <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-start">
+          <h5 class="card-title mb-0 fw-bold">{{ receta.nombre }}</h5>
+          <span class="badge bg-{{ dificultadColors[receta.dificultad] }} ms-2">
+            {{ receta.dificultad }}
+          </span>
+        </div>
+
+        <div class="card-body">
+          <!-- Descripcion -->
+          <p class="text-muted small mb-3" *ngIf="receta.descripcion">{{ receta.descripcion }}</p>
+
+          <!-- Stats -->
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="d-flex align-items-center text-muted small">
+                <i class="bi bi-clock me-1 text-primary"></i>
+                <span>{{ receta.tiempoPreparacion }} min</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="d-flex align-items-center text-muted small">
+                <i class="bi bi-fire me-1 text-danger"></i>
+                <span>{{ getTotalCalorias(receta) | number:'1.0-0' }} kcal</span>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="d-flex align-items-center text-muted small">
+                <i class="bi bi-basket me-1 text-success"></i>
+                <span>{{ receta.ingredientes.length }} ingrediente(s)</span>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="receta.ingredientes.length > 0">
+            <span *ngFor="let ing of receta.ingredientes | slice:0:4"
+              class="badge bg-light text-dark border me-1 mb-1 small">
+              {{ ing.nombreIngrediente }}
+            </span>
+            <span *ngIf="receta.ingredientes.length > 4" class="badge bg-secondary small">
+              +{{ receta.ingredientes.length - 4 }} más
+            </span>
+          </div>
+        </div>
+
+        <div class="card-footer bg-transparent d-flex gap-2 justify-content-end">
+          <button class="btn btn-sm btn-outline-primary" (click)="editReceta(receta.recetaId)">
+            <i class="bi bi-pencil me-1"></i>Editar
+          </button>
+          <button class="btn btn-sm btn-outline-danger" (click)="deleteReceta(receta)">
+            <i class="bi bi-trash me-1"></i>Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
